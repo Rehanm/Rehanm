@@ -40,3 +40,14 @@ From the repository root, run `docker compose -f compose.aegis.yaml up` instead 
 - [Local server](../../aegis.cjs) serves the interface and handles model requests.
 - [Tests](../../tests/aegis.test.cjs) exercise routing, references, rejected input, origin checks and simulated model responses.
 - This is a single-user learning prototype. It has no authentication, persistent audit log, document ingestion or production integrations. Keep it local and use fictional questions only. The training rules are illustrative and carry no compliance certification.
+
+## Browser acceptance checklist
+
+| Action | Expected result |
+| --- | --- |
+| Open the public page | The synthetic case starts with an incident brief and six records. The local model option is absent. |
+| Select Audit evidence, then C4 | The change record receives focus. The answer leaves approval status unverified. |
+| Ask about the weather | The assistant explains its scope without inventing a source. |
+| Export the case brief | INC-042.md includes the six records and excludes the chat. |
+| Reset chat | Only the initial brief remains. |
+| Enable local AI without a running model and ask about risk | The page reports the fallback and shows the fixed analysis. |
