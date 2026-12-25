@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restore Drill | Rehan Mallik</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1050px;padding:24px;background:#10191e;color:#f3f6ed;font:16px/1.5 system-ui,sans-serif}
+header,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{padding:15px 0;font:13px monospace;letter-spacing:1px}
+footer{margin-top:32px;border-top:1px solid #37464b}
+a,small,strong{color:#98efbf}
+h1{font-size:clamp(34px,5vw,62px);line-height:1.07;letter-spacing:-.045em;margin:32px 0 16px}
+p,footer,small{color:#bbcccf}
+small{font:13px monospace}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:28px 0 14px}
+button,article{background:#1a282e;color:inherit;border:1px solid #405258;border-radius:12px;padding:16px}
+button{cursor:pointer;font:bold 15px system-ui}
+nav button{text-align:left}
+button:hover,button[aria-pressed=true]{border-color:#98efbf;background:#213d36}
+button:focus-visible{outline:3px solid #ffca83}
+article{padding:clamp(12px,3vw,30px)}
+h2{margin:0;font-size:21px}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px}
+th,td{text-align:right;padding:11px 2px;border-bottom:1px solid #34464c;font-variant-numeric:tabular-nums}
+th:first-child{text-align:left}
+thead{color:#bbcccf;font:13px monospace}
+.warn{color:#ffbe86}
+.pass{color:#98efbf}
+#release{background:#98efbf;color:#102820}
+#result{border-left:3px solid #98efbf;padding-left:18px;margin-top:20px}
+@media(max-width:580px){body{padding:12px;font-size:14px}button{padding:12px 8px;font-size:14px}nav{gap:5px}small{font-size:12px}}
+</style>
+<header><strong>◈ RESTORE DRILL</strong><span>01 / RECOVERY LAB</span></header>
+<main>
+<h1>Backup complete.<br>Can we reopen traffic?</h1>
+<p>A checkout service went offline at 09:00 UTC. Three restores finished in parallel.<br>
+Compare each isolated copy with the baseline, then make the call.</p>
+<nav aria-label="Recovery candidates"></nav>
+<article>
+<div class="line"><h2 id="title"></h2><small id="time"></small></div>
+<table aria-label="Recovery evidence">
+<thead><tr><th>Check</th><th>Target</th><th>Observed</th></tr></thead>
+<tbody></tbody></table>
+<div class="line"><strong id="progress"></strong>
+<div><button id="hold">Hold traffic</button> <button id="release">Reopen traffic</button></div></div>
+<section aria-live="polite" id="result" hidden></section>
+</article>
+<p><small>RPO limits how much recent data can be lost. RTO limits how long recovery can take.</small></p>
+<div class="line"><button id="save" disabled>Export report ↓</button><button id="reset">Restart drill</button></div>
+</main>
+<footer><span>REHAN MALLIK / SIMULATED DATA</span><a href="https://github.com/Rehanm/Rehanm/tree/main/docs/restore-drill">Source &amp; guide ↗</a></footer>
+<script id="engine">
+const cases = [
+  {name:'A · Partial', age:3, elapsed:8, users:1, roles:1, login:false,
+   note:'The export included orders but omitted identity records. Restore the identity data and role assignments in isolation, then repeat the sign-in check.'},
+  {name:'B · Snapshot', age:22, elapsed:11, users:24, roles:6, login:true,
+   note:'Access works, but 22 minutes of orders may be missing. Recover more recent transactions and reconcile the order ledger before switching traffic.'},
+  {name:'C · Replay', age:2, elapsed:14, users:24, roles:6, login:true,
+   note:'Transaction replay brought the copy within the loss budget. Monitor sign-ins and order errors during a gradual cutover.'}
+];
+
+function checks(c) {
+  return [
+    ['Accounts',24,c.users,c.users===24],
+    ['Roles',6,c.roles,c.roles===6],
+    ['Test sign-in','Pass',c.login?'Pass':'Fail',c.login===true],
+    ['Data gap (RPO)','≤ 5 min',c.age+' min',Number.isFinite(c.age)&&c.age>=0&&c.age<=5],
+    ['Recovery (RTO)','≤ 15 min',c.elapsed+' min',Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<=15]
+  ];
+}
+
+function decision(c) {
+  return checks(c).every(row=>row[3]) ? 'Reopen' : 'Hold';
+}
+
+function report(answers) {
+  const lines = ['# Restore Drill | Simulated checkout outage','', 'Outage began at 09:00 UTC.'];
+  cases.forEach((c,i)=>{
+    lines.push('', '## '+c.name, 'Your call: '+(answers[i] || 'Pending'));
+    if (!answers[i]) return;
+    lines.push('Expected: '+decision(c),'');
+    for(const [label,target,value,ok] of checks(c))
+      lines.push('- '+label+' — '+value+' (target '+target+', '+(ok?'pass':'fail')+')');
+    lines.push('',c.note);
+  });
+  return lines.join('\n');
+}
+</script>
+<script>
+const $ = selector=>document.querySelector(selector);
+let active=0;
+const answers=[];
+cases.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.onclick=()=>{active=i;render()};
+  $('nav').append(b);
+});
+function render(){
+  const c=cases[active], answer=answers[active];
+  const done=answers.filter(Boolean).length;
+  const score=cases.filter((item,i)=>answers[i]===decision(item)).length;
+  [...$('nav').children].forEach((b,i)=>{
+    b.textContent=cases[i].name+(answers[i]?' •':'');
+    b.setAttribute('aria-pressed',String(i===active));
+  });
+  $('#title').textContent=c.name;
+  $('#time').textContent='Ready at 09:'+String(c.elapsed).padStart(2,'0')+' UTC';
+  $('tbody').replaceChildren();
+  for(const [label,target,value,ok] of checks(c)){
+    const row=$('tbody').insertRow();
+    const heading=document.createElement('th');
+    heading.scope='row';
+    heading.textContent=label;
+    row.append(heading);
+    row.insertCell().textContent=target;
+    const cell=row.insertCell();
+    cell.textContent=value;
+    if(answer){
+      cell.className=ok?'pass':'warn';
+      cell.textContent+=(ok?' ✓':' ✕');
+    }
+  }
+  $('#progress').textContent=done+' / '+cases.length+' reviewed · '+score+' correct';
+  $('#save').disabled=!done;
+  $('#hold').hidden=$('#release').hidden=Boolean(answer);
+  $('#result').hidden=!answer;
+  $('#result').textContent=answer ? (answer===decision(c)?'Correct. ':'Review this call. ')+
+    'You chose '+answer+'. Expected '+decision(c)+'. '+c.note : '';
+}
+function choose(value){
+  if(!answers[active]) answers[active]=value;
+  render();
+}
+$('#hold').onclick=()=>choose('Hold');
+$('#release').onclick=()=>choose('Reopen');
+$('#reset').onclick=()=>{answers.length=0;active=0;render()};
+$('#save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([report(answers)],{type:'text/markdown;charset=utf-8'}));
+  link.download='restore-drill.md';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+render();
+</script>
+</html>
