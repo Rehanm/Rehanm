@@ -2,11 +2,11 @@
 
 **A five-minute disaster recovery exercise for on-call engineers.** A checkout service goes down at 09:00 UTC. Three isolated restores finish successfully. Your job is to decide which copy can serve customers and explain why.
 
-[Download the standalone lab](https://raw.githubusercontent.com/Rehanm/Rehanm/main/docs/restore-drill/index.html) · [Review the tests](../../tests/restore.test.cjs)
+[Launch the live drill](https://rehanm.github.io/Rehanm/restore-drill/) · [Download the standalone lab](https://raw.githubusercontent.com/Rehanm/Rehanm/main/docs/restore-drill/index.html) · [Review the tests](../../tests/restore.test.cjs)
 
 ## Quick start
 
-Save the linked file as `index.html` and open it in a browser. If the link displays source, use **Ctrl+S**. Alternatively, clone the portfolio and serve the lab locally with Python 3.
+For offline use, save the standalone file as `index.html` and open it in a browser. If the link displays source, use **Ctrl+S**. Alternatively, clone the portfolio and serve the lab locally with Python 3.
 
 ```sh
 git clone https://github.com/Rehanm/Rehanm.git
