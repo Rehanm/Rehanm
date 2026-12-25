@@ -1,0 +1,15 @@
+services:
+  aegis:
+    image: node:22-alpine
+    working_dir: /app
+    user: node
+    read_only: true
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ./docs/aegis:/app/docs/aegis:ro
+      - ./aegis.cjs:/app/aegis.cjs:ro
+    environment:
+      IN_CONTAINER: "1"
+      MODEL: "${MODEL:-qwen2.5:1.5b}"
+    command: ["node", "aegis.cjs"]

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis | Incident workspace</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f7;color:#16283c;font:16px/1.55 system-ui,sans-serif}
+header,nav,form,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#102338;color:white;padding:16px max(5%,(100% - 1120px)/2);justify-content:space-between}
+header b{font-size:21px;letter-spacing:3px}
+main{max-width:1120px;width:90%;margin:32px auto}
+small,.tag{font:600 12px monospace;letter-spacing:1px}
+.tag{color:#126554}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-.04em;margin:12px 0}
+h2{font-size:18px;margin:0}
+p{margin:8px 0 16px}
+.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:20px;margin-top:24px}
+article,aside{background:white;border:1px solid #dbe1e7;padding:22px;border-radius:17px;min-width:0}
+.row{justify-content:space-between}
+button,input{font:inherit;border:1px solid #c8d4de;background:white;border-radius:9px;padding:10px 14px;color:inherit}
+button{cursor:pointer;font-size:14px;font-weight:600}
+button:hover,button[aria-pressed=true]{background:#dcf5ec;color:#105a48;border-color:#399c80}
+button:focus-visible,input:focus-visible{outline:3px solid #31867c}
+button[type=submit]{background:#126554;color:white}
+input{flex:1;min-width:120px}
+#chat{max-height:390px;overflow:auto;overflow-wrap:anywhere;margin:18px 0}
+section{padding:16px;background:#f4f7fa;border-radius:12px;margin:8px 0}
+section button{font:600 12px monospace;margin:3px;padding:6px 10px}
+.question{text-align:right;padding:10px;color:#36597e}
+nav{margin:16px 0}
+aside p{border-top:1px solid #dde5ea;padding:12px 5px;margin:0;font-size:14px}
+aside b{color:#146a59;display:block}
+.active{background:#ebfaf4;border-left:3px solid #23896b}
+footer{font-size:13px;color:#526478;margin-top:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}article,aside{padding:14px}main{margin:20px auto}nav{gap:5px}}
+</style>
+<header><b>◈ AEGIS</b><small>OPERATIONS + GOVERNANCE</small></header>
+<main>
+<div class="tag">INC-042 &nbsp; / &nbsp; OPEN &nbsp; / &nbsp; SIMULATED CASE</div>
+<h1>Checkout failures after release 42</h1>
+<div class="row"><span>84 failed requests · 1,200 attempts · 5-minute window</span><button id="download">Export case brief ↓</button></div>
+<div class="grid">
+<article>
+<div class="row"><h2>Case assistant</h2><button id="clear">Reset chat</button></div>
+<div id="chat" role="log" aria-label="Case conversation"></div>
+<nav aria-label="Suggested questions"></nav>
+<form><input aria-label="Ask about this case" placeholder="What evidence is missing?" maxlength="400" required><button type="submit">Ask →</button></form>
+<p id="mode" role="status">Rule-based demo · Questions stay in this tab.</p>
+</article>
+<aside><h2>Evidence register</h2><p>All times UTC · Select a citation to inspect it.</p></aside>
+</div>
+<footer>Training exercise using fictional data and internal rules. No production access. Avoid entering sensitive information.</footer>
+</main>
+<script src="case.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+function add(parent,tag,value,css=''){
+  const node=document.createElement(tag);
+  node.className=css;
+  node.textContent=value;
+  parent.append(node);
+  return node;
+}
+for(const [id,value] of Object.entries(records)){
+  const row=add($('aside'),'p','');
+  row.id=id;
+  row.tabIndex=-1;
+  add(row,'b',id);
+  row.append(value);
+}
+function show({title,text,ids}){
+  const card=add($('#chat'),'section','');
+  add(card,'strong',title);
+  add(card,'p',text);
+  for(const id of ids) add(card,'button',id).onclick=()=>{
+    document.querySelector('.active')?.classList.remove('active');
+    $('#'+id).classList.add('active');
+    $('#'+id).focus();
+  };
+  $('#chat').scrollTop=$('#chat').scrollHeight;
+}
+let pending=false;
+async function ask(q){
+  if(pending || !q.trim())return;
+  add($('#chat'),'div',q,'question');
+  $('input').value='';
+  const answer=assess(q);
+  if($('#ai')?.checked && answer.ids.length){
+    pending=true;
+    $('#mode').textContent='Waiting for local model…';
+    try{
+      const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q}),signal:AbortSignal.timeout(65000)});
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      answer.text=data.text;
+      answer.title+=' · AI draft';
+      $('#mode').textContent='Local AI draft · Verify against cited records.';
+    }catch{
+      $('#mode').textContent='Model unavailable · Showing rule-based analysis.';
+    }finally{pending=false}
+  }else $('#mode').textContent='Rule-based answer · No model request.';
+  show(answer);
+}
+if(['localhost','127.0.0.1'].includes(location.hostname) && location.port==='8787'){
+  const label=add($('article'),'label','');
+  const box=add(label,'input','');
+  box.type='checkbox';
+  box.id='ai';
+  label.append(' Use local Ollama for supported questions');
+  box.onchange=()=>$('#mode').textContent=box.checked?'Questions go to the local model.':'Rule-based demo · Questions stay in this tab.';
+}
+for(const q of ['Likely cause','Business impact','Audit evidence','Recovery plan'])
+  add($('nav'),'button',q).onclick=()=>ask(q);
+$('form').onsubmit=e=>{e.preventDefault();ask($('input').value)};
+$('#clear').onclick=()=>{
+  if(pending)return;
+  $('#chat').replaceChildren();
+  $('input').value='';
+  document.querySelector('.active')?.classList.remove('active');
+  show(assess('summary'));
+};
+$('#download').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([brief()],{type:'text/markdown;charset=utf-8'}));
+  link.download='INC-042.md';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+$('#clear').click();
+</script>
+</html>

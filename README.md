@@ -2,7 +2,14 @@
 
 I build small, hands-on labs around questions that come up on call. My current focus is recovery testing, cloud infrastructure and automation.
 
-## Featured lab
+## Featured labs
+
+### [Aegis](https://github.com/Rehanm/Rehanm/tree/main/docs/aegis/)
+
+Trace a checkout outage from connection pool saturation to a change approval gap. Inspect source records, challenge the diagnosis and export a handover brief.
+
+[Open the rule-based demo](https://rehanm.github.io/Rehanm/aegis/) · [Run with local AI](https://github.com/Rehanm/Rehanm/tree/main/docs/aegis/#local-setup)
+
 
 ### [Restore Drill](https://github.com/Rehanm/Rehanm/tree/main/docs/restore-drill/)
 

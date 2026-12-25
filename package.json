@@ -1,0 +1,9 @@
+{
+  "name": "operations-labs",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "aegis": "node aegis.cjs"
+  }
+}
