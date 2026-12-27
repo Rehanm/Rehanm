@@ -1,0 +1,6 @@
+{
+  "name": "docker-stats-monitor",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {"start": "node monitor.cjs", "test": "node --test monitor.test.cjs"}
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker Stats &amp; Monitoring Tool</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f9;color:#192a40;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#10243d;color:white;padding:18px max(4%,(100% - 1250px)/2)}
+main{width:92%;max-width:1250px;margin:30px auto}
+.row,header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+nav{justify-content:start}
+header b,small,th,label{font:600 12px/1.5 monospace;letter-spacing:.05em}
+header b{color:#88ecd0}
+h1{letter-spacing:-.045em;font-size:clamp(26px,3.5vw,42px);margin:0}
+h2{font-size:17px;margin:0}
+p,small{color:#52627a}
+p{margin:4px 0 14px}
+button,select,input{font:inherit;padding:9px 12px;color:inherit;background:white;border:1px solid #c6d2df;border-radius:8px;max-width:100%}
+button,select{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#def7f0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #378ddf}
+#refresh{background:#1551af;color:white;border:0}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:12px 0 20px}
+article,section{border:1px solid #dae2ec;background:white;border-radius:14px;padding:18px}
+article b{display:block;font-size:29px;letter-spacing:-.04em}
+.track{height:7px;margin-top:10px;background:#edf1f6;border-radius:6px;overflow:hidden}
+.track div{height:100%;background:#168472}
+.warn{color:#934707}.bad{color:#b32a3e}.good{color:#08745a}
+.warn .track div{background:#dd852f}.bad .track div{background:#d64758}
+#notice{background:#e4ebf5;padding:12px 16px;border-radius:10px;margin:16px 0}
+#notice.bad{background:#ffe6e8}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}
+td,th{padding:13px 12px;border-bottom:1px solid #e3eaf1}
+th{color:#52627a;background:#f6f8fb}
+td small{display:block;letter-spacing:0;font-weight:400}
+footer{margin:20px 0;color:#52627a;font-size:13px}
+#detail{margin-top:14px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:#1551af}
+@media(max-width:760px){#metrics{grid-template-columns:1fr 1fr;gap:8px}article,section{padding:12px}main{margin:16px auto}input{width:100%}}
+</style>
+<header><b>▤ &nbsp; OPERATIONS LABS &nbsp; / &nbsp; 03</b><span id="mode"></span></header>
+<main>
+<div class="row"><h1>Docker Stats &amp; Monitoring Tool</h1>
+<nav><select id="rate" aria-label="Refresh rate"><option value="15">Every 15s</option><option value="30">Every 30s</option><option value="60">Every minute</option><option value="0">Manual</option></select>
+<button id="refresh">↻ Refresh</button><button id="save">Export JSON ↓</button></nav></div>
+<p id="stamp">Collecting first sample…</p>
+<h2>Host utilization</h2>
+<div id="metrics"></div>
+<section>
+<div class="row"><h2>Container inventory</h2>
+<nav><input type="search" placeholder="Find container or image" aria-label="Find container or image">
+<select id="filter" aria-label="Filter containers"><option value="all">All states</option><option value="issues">Needs review</option><option value="running">Running</option><option value="idle">Non-running</option></select>
+<select id="sort" aria-label="Sort containers"><option value="mem">Highest memory</option><option value="cpu">Highest CPU</option><option value="restarts">Most restarts</option></select></nav></div>
+<div id="notice" role="status"></div>
+<div class="scroll"><table><thead><tr><th>CONTAINER / IMAGE</th><th>STATE</th><th>CPU</th><th>MEMORY / LIMIT</th><th>RESTARTS</th><th>NETWORK RX / TX</th><th>WRITABLE SIZE</th></tr></thead><tbody></tbody></table></div>
+<p id="count"></p>
+</section>
+<section id="detail" hidden></section>
+<footer>Host values describe the machine running Node. Disk covers the project volume. A dash means unavailable. Docker CPU can exceed 100% across cores. <a href="https://github.com/Rehanm/Rehanm/tree/main/docs/docker-stats/">Setup &amp; thresholds ↗</a></footer>
+</main>
+<script src="./dashboard.js"></script>
+</html>
