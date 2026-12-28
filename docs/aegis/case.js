@@ -34,7 +34,9 @@ function assess(question) {
 }
 
 function brief() {
-  return ['# Aegis | INC-042 | Synthetic case', ...topics.map(([,title,ids,text])=>
+  return ['# Aegis | INC-042 | Synthetic case',
+    'Fixed demo analysis. Chat messages and local AI drafts are excluded. All times UTC.',
+    ...topics.map(([,title,ids,text])=>
     '## '+title+'\n'+text+'\n\nSources: '+ids.join(', ')),
     '## Evidence',...Object.entries(records).map(([id,value])=>'- '+id+' — '+value)].join('\n\n');
 }

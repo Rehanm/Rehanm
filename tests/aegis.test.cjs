@@ -47,3 +47,13 @@ test('local HTTP contract with simulated inference',async t=>{
   assert.equal((await ask('a'.repeat(401)))[0],400);
   assert.equal(calls,2);
 });
+
+test('handover identifies fixed analysis even after a local draft',()=>{
+  const answer=assess('audit');
+  answer.draft=true;
+  answer.text='Synthetic model suggestion';
+  const report=brief();
+  assert.match(report,/Fixed demo analysis.*Chat messages and local AI drafts are excluded.*UTC/);
+  assert.doesNotMatch(report,/Synthetic model suggestion/);
+  assert.ok(report.includes(assess('audit').text));
+});

@@ -49,5 +49,5 @@ From the repository root, run `docker compose -f compose.aegis.yaml up` instead 
 | Select Audit evidence, then C4 | The change record receives focus. The answer leaves approval status unverified. |
 | Ask about the weather | The assistant explains its scope without inventing a source. |
 | Export the case brief | INC-042.md includes the six records and excludes the chat. |
-| Reset chat | Only the initial brief remains. |
-| Enable local AI without a running model and ask about risk | The page reports the fallback and shows the fixed analysis. |
+| Reset chat | Only the **Fixed demo** brief remains. The status reflects the current model setting. |
+| Enable local AI without a running model and ask about risk | The page reports the fallback and labels the answer **Fixed demo**. |

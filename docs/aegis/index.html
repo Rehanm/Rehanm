@@ -69,9 +69,9 @@ for(const [id,value] of Object.entries(records)){
   add(row,'b',id);
   row.append(value);
 }
-function show({title,text,ids}){
+function show({title,text,ids,draft=false}){
   const card=add($('#chat'),'section','');
-  add(card,'strong',title);
+  add(card,'strong',title+(draft?' · AI draft':' · Fixed demo'));
   add(card,'p',text);
   for(const id of ids) add(card,'button',id).onclick=()=>{
     document.querySelector('.active')?.classList.remove('active');
@@ -94,7 +94,7 @@ async function ask(q){
       if(!response.ok)throw Error();
       const data=await response.json();
       answer.text=data.text;
-      answer.title+=' · AI draft';
+      answer.draft=true;
       $('#mode').textContent='Local AI draft · Verify against cited records.';
     }catch{
       $('#mode').textContent='Model unavailable · Showing rule-based analysis.';
@@ -102,13 +102,18 @@ async function ask(q){
   }else $('#mode').textContent='Rule-based answer · No model request.';
   show(answer);
 }
+function showMode(){
+  $('#mode').textContent=$('#ai')?.checked
+    ? 'Supported questions go to the local model.'
+    : 'Rule-based demo · Questions stay in this tab.';
+}
 if(['localhost','127.0.0.1'].includes(location.hostname) && location.port==='8787'){
   const label=add($('article'),'label','');
   const box=add(label,'input','');
   box.type='checkbox';
   box.id='ai';
   label.append(' Use local Ollama for supported questions');
-  box.onchange=()=>$('#mode').textContent=box.checked?'Questions go to the local model.':'Rule-based demo · Questions stay in this tab.';
+  box.onchange=showMode;
 }
 for(const q of ['Likely cause','Business impact','Audit evidence','Recovery plan'])
   add($('nav'),'button',q).onclick=()=>ask(q);
@@ -118,6 +123,7 @@ $('#clear').onclick=()=>{
   $('#chat').replaceChildren();
   $('input').value='';
   document.querySelector('.active')?.classList.remove('active');
+  showMode();
   show(assess('summary'));
 };
 $('#download').onclick=()=>{
