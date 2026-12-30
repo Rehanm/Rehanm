@@ -13,9 +13,11 @@ A fictional checkout incident connects service reliability to change review. Inv
 
 ## How it works
 
-The Pages demo runs in the browser. A keyword router selects one of five analyses and a subset of six fictional records. Ask one topic at a time. The router uses the first matching topic and can misinterpret questions. Each question stands alone. Refreshing clears the conversation.
+The Pages demo runs in the browser. Enter one record ID such as **M3**, **Explain C4** or **What does P6 mean?** to see the original record and a short interpretation. These lookups always use fixed text in the browser, even with local AI enabled. Ask about one ID at a time. Longer questions use keyword matching.
 
-The optional Node server adds a local model. With the checkbox enabled, supported questions go to the local API. It sends the current question, selected evidence and analyst guidance to Ollama. If inference fails, the browser falls back to the fixed analysis. Source buttons identify the supplied context. They cannot validate generated claims.
+A keyword router selects one of five analyses and a subset of six fictional records. Ask one topic at a time. The router uses the first matching topic and can misinterpret questions. Each question stands alone. Refreshing clears the conversation.
+
+The optional Node server adds a local model. With the checkbox enabled, supported topic questions go to the local API. It sends the current question, selected evidence and analyst guidance to Ollama. If inference fails, the browser falls back to the fixed analysis. Source buttons identify the supplied context. They cannot validate generated claims.
 
 ## Local setup
 

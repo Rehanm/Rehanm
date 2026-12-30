@@ -29,7 +29,7 @@ function createApp(request=fetch){
       if(typeof q!=='string'||!q.trim()||q.length>400)return send(400,'{}');
     }catch{return send(400,'{}')}
     const answer=assess(q);
-    if(!answer.ids.length)return send(422,'{}');
+    if(!answer.allowDraft)return send(422,'{}');
     const context=answer.ids.map(id=>id+' '+records[id]).join('\n');
     try{
       const result=await request(process.env.IN_CONTAINER==='1'?

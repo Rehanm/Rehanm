@@ -48,7 +48,7 @@ footer{font-size:13px;color:#526478;margin-top:18px}
 <form><input aria-label="Ask about this case" placeholder="What evidence is missing?" maxlength="400" required><button type="submit">Ask →</button></form>
 <p id="mode" role="status">Rule-based demo · Questions stay in this tab.</p>
 </article>
-<aside><h2>Evidence register</h2><p>All times UTC · Select a citation to inspect it.</p></aside>
+<aside><h2>Evidence register</h2><p>All times UTC · Select a citation to inspect it. Try “Explain C4” in the chat.</p></aside>
 </div>
 <footer>Training exercise using fictional data and internal rules. No production access. Avoid entering sensitive information.</footer>
 </main>
@@ -86,7 +86,7 @@ async function ask(q){
   add($('#chat'),'div',q,'question');
   $('input').value='';
   const answer=assess(q);
-  if($('#ai')?.checked && answer.ids.length){
+  if($('#ai')?.checked && answer.allowDraft){
     pending=true;
     $('#mode').textContent='Waiting for local model…';
     try{
@@ -104,7 +104,7 @@ async function ask(q){
 }
 function showMode(){
   $('#mode').textContent=$('#ai')?.checked
-    ? 'Supported questions go to the local model.'
+    ? 'Topic questions go to the local model. Record lookups stay in this tab.'
     : 'Rule-based demo · Questions stay in this tab.';
 }
 if(['localhost','127.0.0.1'].includes(location.hostname) && location.port==='8787'){

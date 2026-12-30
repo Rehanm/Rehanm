@@ -8,6 +8,15 @@ const records = {
   P6: 'Internal rule AV-02 • Keep errors under 1% in each five-minute window. Verify two consecutive healthy windows before closure.'
 };
 
+const readingNotes = {
+  D1: 'The pool lost 90% of its capacity. Timing alone cannot establish the cause of the failures.',
+  M2: 'A full pool can make requests wait even when database CPU usage is low. Check connection wait times.',
+  M3: '84 divided by 1,200 gives a 7% request failure rate. Retries can make the number of affected customers smaller.',
+  C4: 'Approval remains unverified. A missing attachment alone cannot prove that the reviewer skipped approval.',
+  P5: 'Compare the independent decision timestamp with the release time. A later sign-off cannot establish prior approval.',
+  P6: 'Exactly 1% fails the rule. A single healthy window is insufficient to close the incident.'
+};
+
 const topics = [
   [/audit|evidence|approval|control|compliance|grc|policy|review|governance/i,
     'Control review', ['C4','P5','D1'],
@@ -27,10 +36,18 @@ const topics = [
 ];
 
 function assess(question) {
+  const lookup = question.trim().match(/^(?:(?:show|explain|what is|what does)\s+)?(?:record\s+)?([a-z]\d+)(?:\s+(?:mean|say|show))?[?.!]?$/i);
+  if (lookup) {
+    const id = lookup[1].toUpperCase();
+    if (!Object.hasOwn(records,id)) {
+      return {title:'Unknown record', ids:[], text:'Choose a record from the evidence register. Try “Explain C4”.'};
+    }
+    return {title:'Record '+id, ids:[id], text:records[id]+' Interpretation — '+readingNotes[id]};
+  }
   const hit = topics.find(([pattern])=>pattern.test(question));
   if (!hit) return {title:'Outside this case', ids:[], text:'I can only assess the checkout incident. Ask about the likely cause, business impact, approval evidence or recovery plan.'};
   const [,title,ids,text] = hit;
-  return {title,ids,text};
+  return {title,ids,text,allowDraft:true};
 }
 
 function brief() {

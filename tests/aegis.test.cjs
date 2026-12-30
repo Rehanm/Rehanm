@@ -42,6 +42,7 @@ test('local HTTP contract with simulated inference',async t=>{
   });
   assert.deepEqual(await ask('audit'),[200,{text:'Check C4.'}]);
   assert.equal((await ask('risk'))[0],503);
+  assert.equal((await ask('Explain C4'))[0],422);
   assert.equal((await ask('weather'))[0],422);
   assert.equal((await ask('audit','https://example.org'))[0],403);
   assert.equal((await ask('a'.repeat(401)))[0],400);
@@ -56,4 +57,25 @@ test('handover identifies fixed analysis even after a local draft',()=>{
   assert.match(report,/Fixed demo analysis.*Chat messages and local AI drafts are excluded.*UTC/);
   assert.doesNotMatch(report,/Synthetic model suggestion/);
   assert.ok(report.includes(assess('audit').text));
+});
+
+test('record lookups quote one source and keep interpretation fixed',()=>{
+  for(const [id,record] of Object.entries(records)){
+    for(const q of [id,'  explain '+id.toLowerCase()+' ','What does '+id+' mean?']){
+      const answer=assess(q);
+      assert.deepEqual(answer.ids,[id]);
+      assert.ok(answer.text.startsWith(record+' '));
+      assert.doesNotMatch(answer.text,/undefined/);
+      assert.ok(!answer.allowDraft);
+    }
+  }
+  assert.match(assess('C4').text,/unverified/);
+  assert.match(assess('M3').text,/7%/);
+  assert.match(assess('P6').text,/Exactly 1% fails/);
+});
+
+test('unknown IDs get no citations and longer questions retain topic routing',()=>{
+  assert.deepEqual(assess('C40').ids,[]);
+  assert.deepEqual(assess('M3 and P6').ids,[]);
+  assert.deepEqual(assess('Does C4 prove approval?'),assess('audit'));
 });
