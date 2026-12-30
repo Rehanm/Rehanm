@@ -11,9 +11,10 @@ function createApp(request=fetch){
       res.end(body);
     };
     if(!hosts.includes(req.headers.host))return send(403,'{}');
-    if(req.method==='GET' && Object.hasOwn(assets,req.url)){
-      return send(200,fs.readFileSync(__dirname+'/docs/aegis/'+assets[req.url]),
-        req.url==='/'?'text/html':'text/javascript');
+    const path=req.url.split('?',1)[0];
+    if(req.method==='GET' && Object.hasOwn(assets,path)){
+      return send(200,fs.readFileSync(__dirname+'/docs/aegis/'+assets[path]),
+        path==='/'?'text/html':'text/javascript');
     }
     if(req.url!=='/ask'||req.method!=='POST')return send(404,'{}');
     if(req.headers.origin!=='http://'+req.headers.host ||
