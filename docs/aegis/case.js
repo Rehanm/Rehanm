@@ -36,6 +36,13 @@ const topics = [
 ];
 
 function assess(question) {
+  if (/^(?:compare\s+)?(?:m3\s+(?:and|vs\.?|with)\s+p6|p6\s+(?:and|vs\.?|with)\s+m3)[?.!]?$/i.test(question.trim())) {
+    return {
+      title:'Availability check',
+      ids:['M3','P6'],
+      text:'84 ÷ 1,200 = 7%. This five-minute window fails AV-02. At this volume, 12 failures would be exactly 1%, so at most 11 would pass. Keep the case open until two consecutive five-minute windows each have fewer than 1% failed requests.'
+    };
+  }
   const lookup = question.trim().match(/^(?:(?:show|explain|what is|what does)\s+)?(?:record\s+)?([a-z]\d+)(?:\s+(?:mean|say|show))?[?.!]?$/i);
   if (lookup) {
     const id = lookup[1].toUpperCase();

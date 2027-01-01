@@ -7,13 +7,13 @@ A fictional checkout incident connects service reliability to change review. Inv
 ## Try a five-minute investigation
 
 1. Ask “Why did checkout fail?” Compare the deployment time with connection pool saturation.
-2. Select **Business impact**. Independently divide the failed requests by total attempts. What information would you need to estimate lost sales?
+2. Select **Business impact**. Calculate the largest number of failures allowed in 1,200 attempts. Select **Compare M3 and P6** to check your answer. What information would you need to estimate lost sales?
 3. Select **Audit evidence**. Decide whether a missing record proves a reviewer was absent.
 4. Select **Recovery plan** and export the brief. The brief contains the fixed case analysis and records. It omits chat messages and AI drafts.
 
 ## How it works
 
-The Pages demo runs in the browser. Enter one record ID such as **M3**, **Explain C4** or **What does P6 mean?** to see the original record and a short interpretation. These lookups always use fixed text in the browser, even with local AI enabled. Ask about one ID at a time. Longer questions use keyword matching.
+The Pages demo runs in the browser. Enter one record ID such as **M3**, **Explain C4** or **What does P6 mean?** to see the original record and a short interpretation. These lookups always use fixed text in the browser, even with local AI enabled. The fixed comparison **M3 vs P6** checks the observed rate against the availability rule in either order. This is the only supported pair and stays in the browser. Longer questions use keyword matching.
 
 A keyword router selects one of five analyses and a subset of six fictional records. Ask one topic at a time. The router uses the first matching topic and can misinterpret questions. Each question stands alone. Refreshing clears the conversation.
 

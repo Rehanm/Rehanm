@@ -43,6 +43,7 @@ test('local HTTP contract with simulated inference',async t=>{
   assert.deepEqual(await ask('audit'),[200,{text:'Check C4.'}]);
   assert.equal((await ask('risk'))[0],503);
   assert.equal((await ask('Explain C4'))[0],422);
+  assert.equal((await ask('Compare M3 and P6'))[0],422);
   assert.equal((await ask('weather'))[0],422);
   assert.equal((await ask('audit','https://example.org'))[0],403);
   assert.equal((await ask('a'.repeat(401)))[0],400);
@@ -76,6 +77,19 @@ test('record lookups quote one source and keep interpretation fixed',()=>{
 
 test('unknown IDs get no citations and longer questions retain topic routing',()=>{
   assert.deepEqual(assess('C40').ids,[]);
-  assert.deepEqual(assess('M3 and P6').ids,[]);
+  assert.deepEqual(assess('M3 and C4').ids,[]);
   assert.deepEqual(assess('Does C4 prove approval?'),assess('audit'));
+});
+
+test('availability comparison applies the strict threshold without inference',()=>{
+  const answer=assess('Compare M3 and P6');
+  assert.deepEqual(answer.ids,['M3','P6']);
+  assert.ok(!answer.allowDraft);
+  assert.match(answer.text,/84 ÷ 1,200 = 7%/);
+  assert.match(answer.text,/12 failures.*exactly 1%.*at most 11/);
+  assert.match(answer.text,/two consecutive five-minute windows/);
+  for(const q of ['M3 and P6',' p6 vs. m3? ','Compare P6 with M3']){
+    assert.deepEqual(assess(q),answer);
+  }
+  assert.deepEqual(assess('M3 and P60').ids,[]);
 });
